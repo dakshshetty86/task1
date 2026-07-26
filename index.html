@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File 2026-0417 — Cybersecurity Awareness Briefing</title>
+<meta name="description" content="A field case file on everyday cybersecurity threats and the habits that close them.">
+
+<!-- Special Elite: typewriter display. Source Serif 4: report body copy. JetBrains Mono: case numbers / margin notes. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   TOKENS — "Case File" identity: a paper incident report, not a screen.
+   Day = manila folder under office light. Night = same folder under a
+   desk lamp late at night (warm, not the usual cool-blue dark mode).
+   ===================================================================== */
+:root{
+  --paper:      #E9E1C8;   /* desk / page background, day */
+  --panel:      #F6F1E1;   /* card / page-sheet surface, day */
+  --panel-2:    #EFE7CE;   /* recessed surface, day */
+  --ink:        #2B2620;   /* body text, day */
+  --ink-dim:    #746A56;   /* secondary text, day */
+  --line:       rgba(43,38,32,0.20);
+
+  --stamp:      #9E2B25;   /* stamp red — alerts, danger */
+  --olive:      #545F42;   /* folder-tab olive — structure, defense */
+  --carbon:     #33507C;   /* carbon-copy blue — links, primary action */
+  --marker:     #E7C24C;   /* highlighter yellow */
+
+  --radius-s: 3px;
+  --radius-m: 6px;
+
+  --disp: 'Special Elite', cursive;
+  --body: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html[data-theme="day"]{
+  --bg: var(--paper);
+  --surface: var(--panel);
+  --surface-2: var(--panel-2);
+  --fg: var(--ink);
+  --fg-dim: var(--ink-dim);
+  --rule: var(--line);
+  --glow: transparent;
+}
+html[data-theme="night"]{
+  --bg: #1B160F;
+  --surface: #241D14;
+  --surface-2: #2B2317;
+  --fg: #E9DEC2;
+  --fg-dim: #A6957A;
+  --rule: rgba(233,222,194,0.16);
+  --glow: rgba(232,163,61,0.10);
+}
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+body{
+  margin:0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  transition: background .4s ease, color .4s ease;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, var(--glow), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, transparent 1px, transparent 2px);
+}
+
+a{ color: inherit; }
+button{ font-family: inherit; }
+img,svg{ display:block; max-width:100%; }
+
+:focus-visible{ outline: 2px dashed var(--stamp); outline-offset: 3px; }
+
+.wrap{ max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+h1,h2,h3{ font-family: var(--disp); font-weight: 400; letter-spacing: 0.01em; margin: 0; color: var(--fg); }
+
+.tag-label{
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.tag-label::before{ content:"§"; color: var(--stamp); }
+
+/* A recurring "sheet of paper" surface: slightly rotated, stacked-card shadow */
+.sheet{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--rule), 0 14px 30px -18px rgba(0,0,0,0.35);
+}
+
+/* =====================================================================
+   NAV — folder tabs, not a glass bar
+   ===================================================================== */
+header.nav{
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 2px solid var(--fg);
+}
+.nav-inner{
+  max-width: 1140px; margin: 0 auto; padding: 14px 24px 0;
+  display:flex; align-items:flex-end; justify-content:space-between; gap: 16px;
+}
+.brand{
+  display:flex; align-items:baseline; gap:10px;
+  text-decoration:none; color: var(--fg);
+  padding-bottom: 12px;
+}
+.brand .stamp-mark{
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  border: 1.5px solid var(--stamp);
+  color: var(--stamp);
+  padding: 2px 6px;
+  border-radius: 3px;
+  transform: rotate(-4deg);
+  letter-spacing: 0.06em;
+}
+.brand b{ font-family: var(--disp); font-size: 1.15rem; font-weight:400; }
+
+.tabs{ display:flex; gap: 6px; list-style:none; margin:0; padding:0; }
+.tabs a{
+  display:block;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  text-decoration:none;
+  color: var(--fg-dim);
+  padding: 10px 16px 9px;
+  border: 1px solid var(--rule);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: var(--surface-2);
+  transition: color .2s ease, background .2s ease;
+}
+.tabs a:hover{ color: var(--fg); background: var(--surface); }
+
+.nav-right{ display:flex; align-items:center; gap: 10px; padding-bottom: 12px; }
+.theme-toggle{
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  background: var(--surface);
+  border: 1px solid var(--fg);
+  color: var(--fg);
+  border-radius: 3px;
+  padding: 8px 12px;
+  cursor:pointer;
+}
+.nav-toggle{
+  display:none;
+  background: var(--surface); border: 1px solid var(--fg); color: var(--fg);
+  width: 38px; height: 34px; border-radius: 3px; cursor:pointer;
+}
+
+/* =====================================================================
+   HERO — case file cover sheet
+   ===================================================================== */
+.hero{ padding: 56px 0 60px; }
+.cover{
+  padding: 40px clamp(24px, 5vw, 56px) 46px;
+  position: relative;
+}
+.cover-top{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  flex-wrap: wrap; gap: 14px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+}
+.stamp-graphic{
+  border: 3px solid var(--stamp);
+  color: var(--stamp);
+  font-family: var(--disp);
+  font-size: 0.95rem;
+  padding: 7px 14px;
+  border-radius: 4px;
+  transform: rotate(-6deg);
+  display:inline-block;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.hero h1{
+  font-size: clamp(1.9rem, 4.6vw, 3.15rem);
+  line-height: 1.22;
+  max-width: 18ch;
+}
+.type-cursor{
+  display:inline-block; width: 0.5ch; background: var(--stamp);
+  animation: caret 1s steps(1) infinite;
+  margin-left: 2px;
+}
+@keyframes caret{ 50%{ opacity: 0; } }
+
+.hero .lede{
+  font-size: 1.08rem;
+  color: var(--fg-dim);
+  max-width: 56ch;
+  margin: 22px 0 30px;
+}
+
+.cta-row{ display:flex; gap: 14px; flex-wrap: wrap; }
+.btn{
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+  padding: 13px 20px;
+  border-radius: 3px;
+  text-decoration:none;
+  cursor:pointer;
+  border: 1.5px solid var(--fg);
+  transition: transform .15s ease, background .2s ease, color .2s ease;
+  display:inline-block;
+}
+.btn:hover{ transform: translate(-1px,-1px); }
+.btn-fill{ background: var(--fg); color: var(--bg); }
+.btn-fill:hover{ background: var(--stamp); border-color: var(--stamp); color: #F6F1E1; }
+.btn-line{ background: transparent; color: var(--fg); }
+.btn-line:hover{ background: var(--surface-2); }
+
+/* paperclip decoration on the cover corner */
+.clip{
+  position:absolute; top: -14px; right: 42px;
+  width: 26px; height: 58px;
+  border: 4px solid var(--fg-dim);
+  border-radius: 13px;
+  border-bottom: none;
+  opacity: 0.55;
+  transform: rotate(8deg);
+}
+.clip::after{
+  content:""; position:absolute; left:-4px; right:-4px; top: 30%;
+  height: 22px; border: 4px solid var(--fg-dim); border-top:none; border-radius: 0 0 10px 10px;
+}
+
+/* =====================================================================
+   INDEX CARD STRIP (stats) — pinned notecards, gently rotated
+   ===================================================================== */
+.index-strip{ padding: 10px 0 70px; }
+.index-grid{
+  display:grid; grid-template-columns: repeat(4,1fr); gap: 22px;
+}
+.index-card{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 20px 18px;
+  box-shadow: 0 10px 22px -16px rgba(0,0,0,0.4);
+}
+.index-card:nth-child(1){ transform: rotate(-1.4deg); }
+.index-card:nth-child(2){ transform: rotate(0.9deg); }
+.index-card:nth-child(3){ transform: rotate(-0.7deg); }
+.index-card:nth-child(4){ transform: rotate(1.3deg); }
+.index-card b{
+  font-family: var(--disp); font-size: 1.9rem; display:block; margin-bottom: 6px;
+}
+.index-card span{ font-size: 0.86rem; color: var(--fg-dim); }
+
+/* =====================================================================
+   SECTION SCAFFOLDING
+   ===================================================================== */
+section{ padding: 70px 0; }
+.section-head{ max-width: 640px; margin-bottom: 40px; }
+.section-head h2{ font-size: clamp(1.5rem, 3vw, 2rem); margin: 12px 0 12px; }
+.section-head p{ color: var(--fg-dim); font-size: 1rem; }
+
+/* =====================================================================
+   THREAT FOLDERS — redaction reveal instead of a flip animation
+   ===================================================================== */
+.folder-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+.folder{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 6px solid var(--olive);
+  padding: 22px 24px 24px;
+}
+.folder-top{ display:flex; justify-content:space-between; align-items:flex-start; gap: 12px; margin-bottom: 14px; }
+.folder h3{ font-size: 1.15rem; }
+.folder .case-no{ font-family: var(--mono); font-size: 0.68rem; color: var(--fg-dim); white-space:nowrap; }
+.folder p.desc{ color: var(--fg-dim); font-size: 0.95rem; margin: 0 0 16px; }
+
+.redaction{
+  position: relative;
+  border-left: 2px solid var(--stamp);
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.redaction .r-label{
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em;
+  color: var(--stamp); display:block; margin-bottom: 6px;
+}
+.redaction .r-text{
+  font-size: 0.94rem; color: var(--fg);
+  filter: blur(0.02em);
+}
+.redaction .r-bar{
+  position:absolute; inset: 28px 12px 10px 12px;
+  background: var(--fg);
+  opacity: 0.92;
+  transition: opacity .3s ease, transform .3s ease;
+  transform-origin: left;
+}
+.redaction.open .r-bar{ opacity: 0; transform: scaleX(0); }
+.redaction .r-hint{
+  font-family: var(--mono); font-size: 0.62rem; color: var(--fg-dim);
+  margin-top: 8px; display:block;
+}
+
+/* =====================================================================
+   PASSWORD TOOL — evidence intake form
+   ===================================================================== */
+.intake{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 36px clamp(20px,4vw,42px);
+  display:grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items:start;
+}
+.intake h3{ font-size: 1.3rem; margin-bottom: 8px; }
+.intake .sub{ color: var(--fg-dim); font-size: 0.94rem; margin: 0 0 20px; }
+
+.field{ margin-bottom: 16px; }
+.field label{
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em;
+  color: var(--fg-dim); display:block; margin-bottom: 6px;
+}
+.pw-row{ position:relative; }
+.pw-row input{
+  width:100%; padding: 12px 70px 12px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule); border-bottom: 2px solid var(--fg);
+  color: var(--fg);
+  font-family: var(--mono); font-size: 0.94rem;
+  border-radius: 2px;
+}
+.pw-row button{
+  position:absolute; right:8px; top:50%; transform: translateY(-50%);
+  background:none; border:none; color: var(--fg-dim);
+  font-family: var(--mono); font-size: 0.7rem; cursor:pointer;
+}
+
+.gauge{
+  height: 10px; background: var(--surface-2); border: 1px solid var(--rule);
+  margin: 14px 0 8px; position:relative; overflow:hidden;
+}
+.gauge i{ display:block; height:100%; width:0%; background: var(--stamp); transition: width .3s ease, background .3s ease; }
+.verdict{ font-family: var(--mono); font-size: 0.82rem; color: var(--fg-dim); }
+
+.checklist-plain{ list-style:none; margin:0; padding:0; display:grid; gap: 9px; }
+.checklist-plain li{
+  font-size: 0.9rem; color: var(--fg-dim);
+  display:flex; align-items:center; gap: 9px;
+}
+.checklist-plain li::before{ content:"□"; font-family: var(--mono); }
+.checklist-plain li.ok{ color: var(--fg); }
+.checklist-plain li.ok::before{ content:"☑"; color: var(--olive); }
+
+/* =====================================================================
+   HYGIENE CHECKLIST — typed list, red-pen strike when done
+   ===================================================================== */
+.hygiene{ background: var(--surface-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hygiene-list{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; }
+.h-item{
+  display:flex; align-items:baseline; gap: 12px;
+  padding: 12px 4px; border-bottom: 1px dotted var(--rule);
+  cursor:pointer;
+}
+.h-item .box{
+  font-family: var(--mono); font-size: 0.95rem; color: var(--fg-dim); flex-shrink:0;
+}
+.h-item.done .box{ color: var(--stamp); }
+.h-item.done .h-text{ color: var(--fg-dim); text-decoration: line-through solid var(--stamp) 2px; }
+.h-text{ font-size: 0.98rem; }
+.hygiene-progress{
+  margin-top: 22px; font-family: var(--mono); font-size: 0.8rem; color: var(--fg-dim);
+}
+
+/* =====================================================================
+   FAQ — interview transcript style
+   ===================================================================== */
+.transcript{ border-top: 2px solid var(--fg); }
+.qa{ border-bottom: 1px solid var(--rule); }
+.qa-q{
+  width:100%; background:none; border:none; text-align:left; cursor:pointer;
+  padding: 20px 4px; display:flex; gap: 14px; align-items:baseline;
+  color: var(--fg); font-family: var(--body); font-weight:600; font-size: 1.02rem;
+}
+.qa-q .who{ font-family: var(--mono); font-size: 0.72rem; color: var(--stamp); flex-shrink:0; }
+.qa-a{ max-height:0; overflow:hidden; transition: max-height .3s ease; }
+.qa-a-inner{ display:flex; gap: 14px; padding: 0 4px 20px; }
+.qa-a .who{ font-family: var(--mono); font-size: 0.72rem; color: var(--carbon); flex-shrink:0; }
+.qa-a p{ margin:0; color: var(--fg-dim); font-size: 0.96rem; max-width: 68ch; }
+
+/* =====================================================================
+   CONTACT — incident report form, dotted fill-in lines
+   ===================================================================== */
+.report-grid{ display:grid; grid-template-columns: 0.9fr 1.1fr; gap: 46px; }
+.report-side h2{ font-size: 1.8rem; margin: 12px 0; }
+.report-side p{ color: var(--fg-dim); max-width: 40ch; }
+.report-side ul{ list-style:none; padding:0; margin-top: 24px; display:grid; gap: 10px; }
+.report-side li{ font-size: 0.88rem; color: var(--fg-dim); }
+.report-side li b{ color: var(--fg); }
+
+form.intake-form{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 30px;
+  display:grid; gap: 16px;
+}
+.row2{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+input[type="text"], input[type="email"], select, textarea{
+  width:100%; background: transparent;
+  border: none; border-bottom: 1px dotted var(--fg-dim);
+  padding: 8px 2px; color: var(--fg); font-family: var(--body); font-size: 0.96rem;
+  border-radius: 0;
+}
+select{ font-family: var(--mono); font-size: 0.85rem; border-bottom: 1px solid var(--fg-dim); }
+textarea{ resize: vertical; min-height: 84px; border: 1px dotted var(--fg-dim); padding: 10px; }
+::placeholder{ color: var(--fg-dim); opacity: 0.7; }
+
+.form-msg{ font-family: var(--mono); font-size: 0.8rem; color: var(--olive); display:none; }
+.form-msg.show{ display:block; }
+
+/* =====================================================================
+   FOOTER — closed case stamp
+   ===================================================================== */
+footer{ border-top: 2px solid var(--fg); padding: 32px 0; }
+.footer-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 14px; }
+.footer-inner p{ font-family: var(--mono); font-size: 0.76rem; color: var(--fg-dim); margin:0; }
+.footer-links{ display:flex; gap: 18px; list-style:none; margin:0; padding:0; font-family: var(--mono); font-size: 0.76rem; }
+.footer-links a{ text-decoration:none; color: var(--fg-dim); }
+.footer-links a:hover{ color: var(--stamp); }
+
+/* =====================================================================
+   REVEAL ON SCROLL
+   ===================================================================== */
+.reveal{ opacity:0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.in{ opacity:1; transform: translateY(0); }
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 980px){
+  .folder-grid{ grid-template-columns: 1fr; }
+  .index-grid{ grid-template-columns: 1fr 1fr; row-gap: 20px; }
+  .intake{ grid-template-columns: 1fr; }
+  .report-grid{ grid-template-columns: 1fr; }
+  .hygiene-list{ grid-template-columns: 1fr; }
+}
+@media (max-width: 720px){
+  .tabs{
+    position:absolute; top: 100%; left:0; right:0;
+    flex-direction: column; background: var(--bg);
+    border-bottom: 2px solid var(--fg);
+    padding: 6px 24px 14px; display:none;
+  }
+  .tabs.open{ display:flex; }
+  .tabs a{ border-radius: 4px; border-bottom: 1px solid var(--rule); }
+  .nav-toggle{ display:block; }
+  .row2{ grid-template-columns: 1fr; }
+  .index-grid{ grid-template-columns: 1fr; }
+  .clip{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="stamp-mark">FILE</span>
+      <b>Stay Sharp — Case Briefing</b>
+    </a>
+    <ul class="tabs" id="navTabs">
+      <li><a href="#threats">Threats</a></li>
+      <li><a href="#tool">Evidence Check</a></li>
+      <li><a href="#hygiene">Checklist</a></li>
+      <li><a href="#faq">Transcript</a></li>
+      <li><a href="#contact">File a Report</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle">NIGHT DESK</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu">≡</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============================================================ HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="sheet cover reveal">
+      <div class="clip" aria-hidden="true"></div>
+      <div class="cover-top">
+        <span>CASE FILE No. 2026-0417 &nbsp;·&nbsp; OPENED 26 JUL 2026</span>
+        <span class="stamp-graphic">AWARENESS BRIEFING</span>
+      </div>
+
+      <h1 id="typedHeadline">Most breaches don't start with a hacker.<span class="type-cursor"></span></h1>
+      <p class="lede">They start with a click, a reused password, or a network nobody checked twice. This file walks through the habits that actually close the gap — no jargon, no scare tactics.</p>
+
+      <div class="cta-row">
+        <a href="#threats" class="btn btn-fill">Open the threat folders</a>
+        <a href="#tool" class="btn btn-line">Run the password check</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ INDEX CARDS -->
+<section class="index-strip">
+  <div class="wrap index-grid">
+    <div class="index-card reveal"><b>82%</b><span>of breaches involve a human element, not only a technical flaw</span></div>
+    <div class="index-card reveal"><b>3.4B</b><span>phishing emails estimated to be sent worldwide, per day</span></div>
+    <div class="index-card reveal"><b>&lt;10s</b><span>for automated tools to test thousands of leaked passwords</span></div>
+    <div class="index-card reveal"><b>2×</b><span>lower breach risk on accounts with two-factor turned on</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ THREAT FOLDERS -->
+<section id="threats">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="tag-label">Open folders</span>
+      <h2>Four threats worth understanding</h2>
+      <p>Each folder holds a redacted countermeasure — click the black bar to declassify it.</p>
+    </div>
+
+    <div class="folder-grid">
+      <div class="folder reveal">
+        <div class="folder-top"><h3>Phishing</h3><span class="case-no">REF 04-A</span></div>
+        <p class="desc">A message built to make you act before you think — urgent, official-looking, and wrong.</p>
+        <div class="redaction" data-redaction tabindex="0">
+          <span class="r-label">COUNTERMEASURE</span>
+          <span class="r-text">Check the sender's real address, and go to the site directly instead of clicking through.</span>
+          <div class="r-bar"></div>
+        </div>
+        <span class="r-hint">tap to declassify</span>
+      </div>
+
+      <div class="folder reveal">
+        <div class="folder-top"><h3>Credential stuffing</h3><span class="case-no">REF 04-B</span></div>
+        <p class="desc">One leaked password, tried automatically across hundreds of other sites you use.</p>
+        <div class="redaction" data-redaction tabindex="0">
+          <span class="r-label">COUNTERMEASURE</span>
+          <span class="r-text">A unique password per account, generated and stored by a password manager, so one leak stays one leak.</span>
+          <div class="r-bar"></div>
+        </div>
+        <span class="r-hint">tap to declassify</span>
+      </div>
+
+      <div class="folder reveal">
+        <div class="folder-top"><h3>Open Wi-Fi risk</h3><span class="case-no">REF 04-C</span></div>
+        <p class="desc">A shared network is a shared room — anything unencrypted can be overheard.</p>
+        <div class="redaction" data-redaction tabindex="0">
+          <span class="r-label">COUNTERMEASURE</span>
+          <span class="r-text">Skip logins to banking or work accounts on open Wi-Fi, or route through a trusted VPN first.</span>
+          <div class="r-bar"></div>
+        </div>
+        <span class="r-hint">tap to declassify</span>
+      </div>
+
+      <div class="folder reveal">
+        <div class="folder-top"><h3>Unpatched software</h3><span class="case-no">REF 04-D</span></div>
+        <p class="desc">Most exploited flaws already had a fix — it just wasn't installed yet.</p>
+        <div class="redaction" data-redaction tabindex="0">
+          <span class="r-label">COUNTERMEASURE</span>
+          <span class="r-text">Turn on automatic updates for your OS, browser, and apps. It closes the door before anyone tries it.</span>
+          <div class="r-bar"></div>
+        </div>
+        <span class="r-hint">tap to declassify</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PASSWORD TOOL -->
+<section id="tool">
+  <div class="wrap">
+    <div class="sheet intake reveal">
+      <div>
+        <span class="tag-label">Evidence intake</span>
+        <h3>Password strength check</h3>
+        <p class="sub">Checked instantly in your browser. Nothing is sent or stored anywhere.</p>
+
+        <div class="field">
+          <label for="pwInput">SAMPLE PASSWORD</label>
+          <div class="pw-row">
+            <input type="password" id="pwInput" placeholder="Type here…" autocomplete="off">
+            <button type="button" id="pwToggle">SHOW</button>
+          </div>
+        </div>
+
+        <div class="gauge"><i id="pwFill"></i></div>
+        <div class="verdict" id="pwVerdict">Waiting for input…</div>
+      </div>
+
+      <ul class="checklist-plain" id="pwChecklist">
+        <li id="chk-len">At least 12 characters</li>
+        <li id="chk-upper">Contains an uppercase letter</li>
+        <li id="chk-lower">Contains a lowercase letter</li>
+        <li id="chk-num">Contains a number</li>
+        <li id="chk-sym">Contains a symbol</li>
+        <li id="chk-common">Not a common / leaked password</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ HYGIENE CHECKLIST -->
+<section class="hygiene" id="hygiene">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="tag-label">Self-report</span>
+      <h2>Your digital hygiene, in six habits</h2>
+      <p>Click each one you've already got covered. Resets when you leave — it's just for you.</p>
+    </div>
+
+    <div class="hygiene-list" id="hygieneList">
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">Unique password manager in use</span></div>
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">2FA enabled on email and banking</span></div>
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">Auto-updates turned on</span></div>
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">Device backup exists somewhere</span></div>
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">Home Wi-Fi has a real password</span></div>
+      <div class="h-item" data-item><span class="box">[ ]</span><span class="h-text">I double-check links before clicking</span></div>
+    </div>
+    <p class="hygiene-progress" id="hygieneProgress">0 / 6 habits checked</p>
+  </div>
+</section>
+
+<!-- ============================================================ FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="tag-label">Interview transcript</span>
+      <h2>Before you close the file</h2>
+    </div>
+
+    <div class="transcript reveal">
+      <div class="qa">
+        <button class="qa-q"><span class="who">Q.</span> Is a password manager actually safe to use?</button>
+        <div class="qa-a"><div class="qa-a-inner"><span class="who">A.</span><p>Reputable ones encrypt your data locally before it ever leaves your device — even the provider can't read it. The real risk is not using one, and reusing the same password everywhere instead.</p></div></div>
+      </div>
+      <div class="qa">
+        <button class="qa-q"><span class="who">Q.</span> What's the single highest-impact thing I can do today?</button>
+        <div class="qa-a"><div class="qa-a-inner"><span class="who">A.</span><p>Turn on two-factor authentication on your email. It's usually the recovery path for everything else you own, so it's worth protecting first.</p></div></div>
+      </div>
+      <div class="qa">
+        <button class="qa-q"><span class="who">Q.</span> How do I spot a convincing phishing email?</button>
+        <div class="qa-a"><div class="qa-a-inner"><span class="who">A.</span><p>Check the actual sending address, not the display name. Be suspicious of urgency, and never enter a password through a link — go to the site directly instead.</p></div></div>
+      </div>
+      <div class="qa">
+        <button class="qa-q"><span class="who">Q.</span> Is public Wi-Fi really still risky?</button>
+        <div class="qa-a"><div class="qa-a-inner"><span class="who">A.</span><p>Less than it used to be, since most sites encrypt by default. Still worth avoiding sensitive logins on open networks, or using a VPN as a simple safety margin.</p></div></div>
+      </div>
+      <div class="qa">
+        <button class="qa-q"><span class="who">Q.</span> What if I think I've already been compromised?</button>
+        <div class="qa-a"><div class="qa-a-inner"><span class="who">A.</span><p>Change the password on that account from a separate, trusted device, turn on 2FA if it isn't already on, and check for recovery details you don't recognize.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONTACT -->
+<section id="contact">
+  <div class="wrap report-grid">
+    <div class="report-side reveal">
+      <span class="tag-label">File a report</span>
+      <h2>See something suspicious?</h2>
+      <p>Send a note about a phishing attempt, a question, or feedback on this briefing. Demo form — nothing is transmitted.</p>
+      <ul>
+        <li><b>Response time</b> — usually within 1 business day</li>
+        <li><b>Anonymous reports</b> — accepted, no email required</li>
+        <li><b>Urgent issue?</b> — contact your IT/security team directly first</li>
+      </ul>
+    </div>
+
+    <form class="sheet intake-form reveal" id="reportForm">
+      <div class="row2">
+        <div><label for="fName" style="font-family: var(--mono); font-size:0.7rem; color:var(--fg-dim); display:block; margin-bottom:6px;">NAME</label><input id="fName" type="text" placeholder="Optional"></div>
+        <div><label for="fEmail" style="font-family: var(--mono); font-size:0.7rem; color:var(--fg-dim); display:block; margin-bottom:6px;">EMAIL</label><input id="fEmail" type="email" placeholder="Optional"></div>
+      </div>
+      <div>
+        <label for="fType" style="font-family: var(--mono); font-size:0.7rem; color:var(--fg-dim); display:block; margin-bottom:6px;">SUBJECT</label>
+        <select id="fType">
+          <option>Suspicious email or message</option>
+          <option>Question about a habit or tool</option>
+          <option>General feedback</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div>
+        <label for="fMsg" style="font-family: var(--mono); font-size:0.7rem; color:var(--fg-dim); display:block; margin-bottom:6px;">DETAILS</label>
+        <textarea id="fMsg" placeholder="What happened, and when?"></textarea>
+      </div>
+      <button type="submit" class="btn btn-fill" style="width:100%; text-align:center;">Submit report</button>
+      <span class="form-msg" id="formMsg">Received — case noted. (Demo only, nothing was actually sent.)</span>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ============================================================ FOOTER -->
+<footer>
+  <div class="wrap footer-inner">
+    <p>CASE 2026-0417 — STATUS: OPEN FOR REVIEW &nbsp;·&nbsp; Built for learning purposes</p>
+    <ul class="footer-links">
+      <li><a href="#threats">Threats</a></li>
+      <li><a href="#faq">Transcript</a></li>
+      <li><a href="#contact">Report</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  /* THEME: day (paper) / night (desk lamp) */
+  const root = document.documentElement;
+  root.setAttribute('data-theme', 'day');
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const isDay = root.getAttribute('data-theme') === 'day';
+    root.setAttribute('data-theme', isDay ? 'night' : 'day');
+    themeToggle.textContent = isDay ? 'DAY SHIFT' : 'NIGHT DESK';
+  });
+
+  /* MOBILE NAV */
+  const navToggle = document.getElementById('navToggle');
+  const navTabs = document.getElementById('navTabs');
+  navToggle.addEventListener('click', () => navTabs.classList.toggle('open'));
+  navTabs.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navTabs.classList.remove('open')));
+
+  /* TYPEWRITER HEADLINE */
+  const headline = document.getElementById('typedHeadline');
+  const cursor = headline.querySelector('.type-cursor');
+  const fullText = "Most breaches don't start with a hacker.";
+  headline.childNodes[0].textContent = '';
+  let i = 0;
+  function typeNext(){
+    if(i <= fullText.length){
+      headline.childNodes[0].textContent = fullText.slice(0, i);
+      i++;
+      setTimeout(typeNext, 28);
+    }
+  }
+  typeNext();
+
+  /* REDACTION REVEALS */
+  document.querySelectorAll('[data-redaction]').forEach(box => {
+    box.addEventListener('click', () => box.classList.toggle('open'));
+    box.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); box.classList.toggle('open'); }
+    });
+  });
+
+  /* PASSWORD STRENGTH CHECKER */
+  const pwInput = document.getElementById('pwInput');
+  const pwToggle = document.getElementById('pwToggle');
+  const pwFill = document.getElementById('pwFill');
+  const pwVerdict = document.getElementById('pwVerdict');
+  const commonPasswords = ['password','123456','123456789','qwerty','111111','password1','admin','letmein','welcome','iloveyou'];
+  const checks = {
+    len: v => v.length >= 12,
+    upper: v => /[A-Z]/.test(v),
+    lower: v => /[a-z]/.test(v),
+    num: v => /[0-9]/.test(v),
+    sym: v => /[^A-Za-z0-9]/.test(v),
+    common: v => v.length > 0 && !commonPasswords.includes(v.toLowerCase())
+  };
+  pwToggle.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? 'HIDE' : 'SHOW';
+  });
+  pwInput.addEventListener('input', () => {
+    const val = pwInput.value;
+    let score = 0;
+    Object.entries(checks).forEach(([key, fn]) => {
+      const el = document.getElementById('chk-' + key);
+      const passed = fn(val);
+      el.classList.toggle('ok', passed);
+      if(passed) score++;
+    });
+    const pct = val.length === 0 ? 0 : Math.round((score/6)*100);
+    pwFill.style.width = pct + '%';
+    let color = '#9E2B25', label = 'Waiting for input…';
+    if(val.length > 0){
+      if(score <= 2){ color = '#9E2B25'; label = 'Weak — easy to crack'; }
+      else if(score <= 4){ color = '#B98A2E'; label = 'Okay — could be stronger'; }
+      else { color = '#545F42'; label = score === 5 ? 'Strong' : 'Very strong'; }
+    }
+    pwFill.style.background = color;
+    pwVerdict.textContent = label;
+  });
+
+  /* HYGIENE CHECKLIST */
+  const hygieneItems = document.querySelectorAll('[data-item]');
+  const hygieneProgress = document.getElementById('hygieneProgress');
+  hygieneItems.forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('done');
+      item.querySelector('.box').textContent = item.classList.contains('done') ? '[x]' : '[ ]';
+      const done = document.querySelectorAll('[data-item].done').length;
+      hygieneProgress.textContent = `${done} / ${hygieneItems.length} habits checked`;
+    });
+  });
+
+  /* FAQ TRANSCRIPT ACCORDION */
+  document.querySelectorAll('.qa').forEach(item => {
+    const q = item.querySelector('.qa-q');
+    const a = item.querySelector('.qa-a');
+    q.addEventListener('click', () => {
+      const isOpen = a.style.maxHeight;
+      document.querySelectorAll('.qa-a').forEach(open => open.style.maxHeight = null);
+      if(!isOpen){ a.style.maxHeight = a.scrollHeight + 'px'; }
+    });
+  });
+
+  /* CONTACT FORM (demo only) */
+  const reportForm = document.getElementById('reportForm');
+  const formMsg = document.getElementById('formMsg');
+  reportForm.addEventListener('submit', e => {
+    e.preventDefault();
+    formMsg.classList.add('show');
+    reportForm.reset();
+    setTimeout(() => formMsg.classList.remove('show'), 5000);
+  });
+
+  /* SCROLL REVEAL */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
